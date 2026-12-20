@@ -270,6 +270,80 @@ describe("spindleInboxExtension — tool actions", () => {
     expect(r.content[0].text).toMatch(/requires/);
   });
 
+  it("action=send with in_reply_to threads the reply to its parent", async () => {
+    const junoMail = join(root, "juno-mail");
+    await mkdir(junoMail, { recursive: true });
+    inbox.upsertRoute({ agentId: "juno", mailRoot: junoMail, displayName: "Juno" });
+    inbox.upsertInboxRow({
+      frontmatter: {
+        id: "p1",
+        from_auth: "agent:juno",
+        from: "juno",
+        to: "eliza",
+        subject: "Re: Plans",
+        date: "2026-04-17T10:00:00Z",
+        thread_id: "t-root",
+      },
+      body: "b",
+      attachments: [],
+      source: "inbox",
+      relPath: "inbox/p1.md",
+      sha256: "sha-p1",
+      mtime: 1,
+    });
+    const r = await tool.execute(
+      "t8",
+      { action: "send", in_reply_to: "p1", body: "answering" },
+      undefined,
+      undefined,
+      undefined
+    );
+    const details = r.details as { deliveryStatus: string; deliveredTo: string; messageId: string };
+    expect(details.deliveryStatus).toBe("delivered");
+    expect(details.deliveredTo).toBe("juno"); // 'to' defaulted from the parent's agent sender
+    const fs = await import("fs/promises");
+    const text = await fs.readFile(join(junoMail, "inbox", `${details.messageId}.md`), "utf-8");
+    expect(text).toContain("in_reply_to: p1");
+    expect(text).toContain("thread_id: t-root");
+    expect(text).toContain("kind: reply");
+    expect(text).toContain("subject: \"Re: Plans\"");
+  });
+
+  it("action=send with in_reply_to refuses an unknown parent and won't guess a pseudonym's route", async () => {
+    const unknown = await tool.execute(
+      "t9",
+      { action: "send", in_reply_to: "nope", body: "x" },
+      undefined,
+      undefined,
+      undefined
+    );
+    expect(unknown.content[0].text).toMatch(/no message with id nope/);
+
+    inbox.upsertInboxRow({
+      frontmatter: {
+        id: "p2",
+        from_auth: "operator:token",
+        from: "Front Desk",
+        to: "eliza",
+        date: "2026-04-17T10:00:00Z",
+      },
+      body: "b",
+      attachments: [],
+      source: "inbox",
+      relPath: "inbox/p2.md",
+      sha256: "sha-p2",
+      mtime: 1,
+    });
+    const pseudonym = await tool.execute(
+      "t10",
+      { action: "send", in_reply_to: "p2", body: "x" },
+      undefined,
+      undefined,
+      undefined
+    );
+    expect(pseudonym.content[0].text).toMatch(/requires 'to'/);
+  });
+
   it("action=mark_read requires an id", async () => {
     const r = await tool.execute(
       "t7",

@@ -65,6 +65,12 @@ const InboxToolParams = Type.Object({
     })
   ),
   subject: Type.Optional(Type.String({ description: "For action=send: message subject." })),
+  in_reply_to: Type.Optional(
+    Type.String({
+      description:
+        "For action=send: id of the message you are answering. Threads the reply to it; 'to' defaults to its sender and 'subject' to 'Re: <its subject>'.",
+    })
+  ),
   body: Type.Optional(Type.String({ description: "For action=send: message body (markdown OK)." })),
   priority: Type.Optional(
     Type.Union(
@@ -111,7 +117,7 @@ export default function spindleInboxExtension(pi: ExtensionAPI): void {
       "Check your addressed inbox — messages from other agents or the operator.",
     promptGuidelines: [
       "Call spindle_inbox(action='status') at the start of a new session to see if anything is waiting.",
-      "When replying to a message, use its id in 'in_reply_to' (if known) and the sender's agent id in 'to'. If the sender is a pseudonym (e.g. 'Front Desk'), reply via the operator inbox unless the user says otherwise.",
+      "When replying to a message, pass its id as 'in_reply_to' so the reply is threaded; 'to' then defaults to the sender's agent id. If the sender is a pseudonym (e.g. 'Front Desk'), reply via the operator inbox unless the user says otherwise.",
     ],
     parameters: InboxToolParams,
     async execute(
@@ -220,18 +226,43 @@ export default function spindleInboxExtension(pi: ExtensionAPI): void {
             };
           }
           case "send": {
-            if (!params.to || !params.body) {
+            // A reply threads to its parent: same thread (or the parent
+            // starts one), kind=reply, and the parent's sender and subject
+            // as defaults. A pseudonymous sender has no agent route, so 'to'
+            // is only defaulted for agent senders.
+            let to = params.to;
+            let subject = params.subject;
+            let threadId: string | undefined;
+            if (params.in_reply_to) {
+              const parent = engine.getMessage(params.in_reply_to);
+              if (!parent) {
+                return errorResult(
+                  `no message with id ${params.in_reply_to} to reply to`
+                );
+              }
+              threadId = parent.threadId ?? parent.id;
+              if (!to && parent.fromAuth.startsWith("agent:")) {
+                to = parent.fromAuth.slice("agent:".length);
+              }
+              if (!subject && parent.subject) {
+                subject = `Re: ${parent.subject.replace(/^((re|fwd|fw):\s*)+/i, "").trim()}`;
+              }
+            }
+            if (!to || !params.body) {
               return errorResult(
                 "send action requires 'to' and 'body'"
               );
             }
             const result = engine.send({
-              to: params.to,
+              to,
               from: params.from_override ?? agentId,
               fromAuth: fromAuthSelf,
-              subject: params.subject,
+              subject,
               body: params.body,
               priority: params.priority as MessagePriority | undefined,
+              ...(params.in_reply_to
+                ? { kind: "reply" as const, inReplyTo: params.in_reply_to, threadId }
+                : {}),
             });
             if (result.deliveryStatus === "unrouted") {
               const peers = result.availableRoutes ?? [];
