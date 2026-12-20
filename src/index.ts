@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+import { SPINDLE_VERSION } from "./version";
 import { resolve } from "path";
 import { existsSync } from "fs";
 import { loadAgentConfig, resolveAgentDir } from "./config/loader";
@@ -58,7 +59,6 @@ import { bindShutdownSignal } from "./shutdown/binding";
 import { armShutdownWatchdog } from "./shutdown/watchdog";
 import { dirname, join } from "path";
 
-const SPINDLE_VERSION = "0.4.1";
 
 interface ParsedArgs {
   command: string;
@@ -72,6 +72,7 @@ function printUsageAndExit(): never {
   console.error("Options:");
   console.error("  -c, --continue           Resume the most recent session");
   console.error("  --resume <session.jsonl> Resume a specific session file");
+  console.error("  --version                Print the version and exit");
   console.error("");
   console.error("Examples:");
   console.error("  spindle run ./examples/eliza");
@@ -83,6 +84,10 @@ function printUsageAndExit(): never {
 function parseArgs(): ParsedArgs {
   const args = process.argv.slice(2);
   if (args.length === 0) printUsageAndExit();
+  if (args[0] === "--version" || args[0] === "version") {
+    console.log(SPINDLE_VERSION);
+    process.exit(0);
+  }
 
   // Drop a leading "run" subcommand so both `spindle run X` and `spindle X` work.
   const rest = args[0] === "run" ? args.slice(1) : args.slice(0);

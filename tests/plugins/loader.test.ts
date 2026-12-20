@@ -22,6 +22,9 @@ beforeAll(() => {
   writeFileSync(join(root, "agent", "no-default.ts"), `export const plugin = {};`);
   writeFileSync(join(root, "agent", "throws.ts"), `export default () => { throw new Error("bad setup"); };`);
   writeFileSync(join(root, "agent", "bad-channels.ts"), `export default { channels: "nope" };`);
+  writeFileSync(join(root, "agent", "wants-1-0.ts"), `export default { name: "ok", requiresApi: "1.0" };`);
+  writeFileSync(join(root, "agent", "wants-1-99.ts"), `export default { name: "newer", requiresApi: "1.99" };`);
+  writeFileSync(join(root, "agent", "wants-2-0.ts"), `export default { name: "major", requiresApi: "2.0" };`);
 });
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 beforeEach(() => {
@@ -64,6 +67,20 @@ describe("plugin loader", () => {
     await expect(loadPlugins(agentDir, [{ module: "./bad-channels.ts" }], api)).rejects.toThrow(
       /channels must be an array/,
     );
+  });
+
+  it("checks the plugin API version a plugin asks for, and warns when it asks for none", async () => {
+    const agentDir = join(root, "agent");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const [ok] = await loadPlugins(agentDir, [{ module: "./wants-1-0.ts" }], api);
+    expect(ok.requiresApi).toBe("1.0");
+    expect(warn).not.toHaveBeenCalled();
+    await expect(loadPlugins(agentDir, [{ module: "./wants-1-99.ts" }], api)).rejects.toThrow(
+      /requires plugin API 1\.99; this spindle offers 1\.0/,
+    );
+    await expect(loadPlugins(agentDir, [{ module: "./wants-2-0.ts" }], api)).rejects.toThrow(/requires plugin API 2\.0/);
+    await loadPlugins(agentDir, [{ module: "./object-plugin.ts" }], api);
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/does not say which plugin API it needs/));
   });
 
   it("publishes the API where a pi extension with no import path can find it", () => {

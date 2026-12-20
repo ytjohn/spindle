@@ -105,6 +105,11 @@ spindle run --new <agent-dir>                # ignore any resume setting
 For a service, set `spindle.repl: false` in `agent.yaml` and run it under
 your process supervisor. Spindle shuts down cleanly on SIGTERM.
 
+Run a service on a release, not on a checkout: install tagged releases
+side by side with `scripts/install-release.sh`, pin each agent to one in a
+`.spindle-version` file, and start it with `bin/spindle-run`. See
+[docs/releases.md](docs/releases.md).
+
 ## Extending it
 
 There are three ways in, for three different jobs:

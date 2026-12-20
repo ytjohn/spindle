@@ -20,10 +20,18 @@
 
 import { isAbsolute, resolve } from "node:path";
 import type { ChannelPlugin } from "../channels/registry";
+import { apiSatisfies, PLUGIN_API_VERSION } from "../version";
 
 export interface SpindlePlugin {
   /** For log lines. Defaults to the module string from agent.yaml. */
   name?: string;
+  /**
+   * The plugin API version this plugin was written against, "major.minor"
+   * (see src/version.ts). A spindle that cannot offer it refuses to boot
+   * instead of failing later in some code path the plugin reaches. Leaving
+   * it out loads the plugin unchecked, with a warning.
+   */
+  requiresApi?: string;
   channels?: ChannelPlugin[];
 }
 
@@ -84,10 +92,21 @@ export async function loadPlugins(
     if (!plugin || typeof plugin !== "object") {
       throw new Error(`[spindle] Plugin "${def.module}" did not produce a plugin object`);
     }
+    if (plugin.requiresApi === undefined) {
+      console.warn(
+        `[spindle] Plugin "${def.module}" does not say which plugin API it needs (requiresApi); ` +
+          `loading it unchecked against API ${PLUGIN_API_VERSION}`,
+      );
+    } else if (!apiSatisfies(plugin.requiresApi)) {
+      throw new Error(
+        `[spindle] Plugin "${def.module}" requires plugin API ${plugin.requiresApi}; ` +
+          `this spindle offers ${PLUGIN_API_VERSION}`,
+      );
+    }
     if (plugin.channels !== undefined && !Array.isArray(plugin.channels)) {
       throw new Error(`[spindle] Plugin "${def.module}": channels must be an array`);
     }
-    plugins.push({ name: plugin.name ?? def.module, channels: plugin.channels ?? [] });
+    plugins.push({ name: plugin.name ?? def.module, requiresApi: plugin.requiresApi, channels: plugin.channels ?? [] });
     const keys = (plugin.channels ?? []).map((c) => c.key).join(", ");
     console.log(`[spindle] Plugin loaded: ${plugin.name ?? def.module}${keys ? ` (channels: ${keys})` : ""}`);
   }

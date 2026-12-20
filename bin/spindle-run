@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run an agent on the spindle release it is pinned to.
+#
+#   spindle-run <agent-dir> [spindle run options]
+#
+# The agent directory holds a .spindle-version file naming one installed
+# release (e.g. "v1.1.0"; see scripts/install-release.sh). Upgrading or
+# rolling back an agent is a change to that file and a restart, and it
+# touches no other agent.
+#
+# SPINDLE_DIR=<checkout> runs the agent on that checkout instead, ignoring
+# the pin: for trying a change before it is released, never for a service.
+#
+# Environment:
+#   SPINDLE_RELEASES  where releases are (default ~/.local/share/spindle/releases)
+#   BUN               the bun binary (default: bun on PATH, then ~/.bun/bin/bun)
+set -euo pipefail
+
+[ $# -ge 1 ] || { echo "usage: spindle-run <agent-dir> [spindle run options]" >&2; exit 2; }
+agent="$(cd "$1" && pwd)"
+shift
+
+releases="${SPINDLE_RELEASES:-${XDG_DATA_HOME:-$HOME/.local/share}/spindle/releases}"
+bun="${BUN:-$(command -v bun || echo "$HOME/.bun/bin/bun")}"
+
+if [ -n "${SPINDLE_DIR:-}" ]; then
+  root="$SPINDLE_DIR"
+  echo "[spindle-run] $agent on checkout $root (SPINDLE_DIR; pin ignored)" >&2
+else
+  pin="$agent/.spindle-version"
+  [ -f "$pin" ] || { echo "[spindle-run] $pin is missing: it names the release this agent runs" >&2; exit 1; }
+  version="$(tr -d '[:space:]' <"$pin")"
+  root="$releases/$version"
+  [ -f "$root/.spindle-release" ] ||
+    { echo "[spindle-run] release $version is not installed at $root; run scripts/install-release.sh $version" >&2; exit 1; }
+  echo "[spindle-run] $agent on spindle $version" >&2
+fi
+
+exec "$bun" run "$root/src/index.ts" run "$@" "$agent"

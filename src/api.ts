@@ -21,6 +21,9 @@
  * a module pi's loader made.
  */
 
+// Which spindle and which plugin API this is
+export { PLUGIN_API_VERSION, SPINDLE_VERSION, apiSatisfies } from "./version";
+
 // Channels and plugins
 export type { Channel, ChannelLiveness, SlashCommandInfo } from "./channels/types";
 export type { ChannelPlugin, ChannelHost } from "./channels/registry";

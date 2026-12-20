@@ -6,11 +6,11 @@ index 65c7c9efd7667445b711fcd43549062ee3eb5ecf..6d5c66bd1c6264e606349c17ea20313e
      "stream ended before message_stop",
      "stream ended before a terminal response event",
      "http2 request did not get a response",
-+    // LOCAL PATCH (spindle): the OpenAI SDK's
-+    // default message when an SSE stream carries an error event with no detail
-+    // ("An error occurred during streaming"). OpenRouter and other
-+    // OpenAI-compatible gateways produce it on mid-response drops, and
-+    // without this entry such a drop ends the run without a single retry.
++    // LOCAL PATCH (spindle): a gateway's mid-response failure, sent as an
++    // SSE error event whose message is "An error occurred during streaming"
++    // (seen from OpenRouter). The OpenAI SDK passes that message through,
++    // and without this entry such a drop ends the run without a single
++    // retry. Not in pi-ai's own list as of pi-ai 1.10.0.
 +    "error occurred during streaming",
      // Provider-requested retry delay cap failures should flow through the outer
      // retry policy so callers can surface/abort the backoff (#1123).

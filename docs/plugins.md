@@ -73,6 +73,24 @@ a channel's inbound handler, a prompt splice — checks first:
 if (!api.isMainSession()) return;      // or api.getSessionKind()
 ```
 
+### Which spindle a plugin needs
+
+A plugin says which plugin API it was written against:
+
+```ts
+return { name: "my-plugin", requiresApi: "1.0", channels: [channel] };
+```
+
+The version is `major.minor` and is `PLUGIN_API_VERSION` in
+`src/version.ts` (also exported from `src/api.ts`). A spindle serves a
+plugin when the majors match and its minor is at least the plugin's;
+otherwise the boot stops with a message naming both versions. A plugin
+without `requiresApi` loads unchecked, with a warning.
+
+The minor goes up when something is added to `src/api.ts` or to the plugin
+contract, the major when something there changes or goes away. Release
+versions (`spindle --version`) move independently.
+
 ### Reaching the API from a pi extension
 
 A pi extension is loaded by pi and handed only pi's own object. It can
