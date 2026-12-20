@@ -17,7 +17,7 @@
 #
 # Environment:
 #   SPINDLE_RELEASES  where releases go (default ~/.local/share/spindle/releases)
-#   SPINDLE_REPO      where to clone from (default the public repository;
+#   SPINDLE_REPO      where to clone from (default: this checkout's origin;
 #                     a local clone works too)
 #   BUN               the bun binary (default: bun on PATH, then ~/.bun/bin/bun)
 #
@@ -31,7 +31,8 @@ tag="${1:-}"
 case "$tag" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag: $tag (want vMAJOR.MINOR.PATCH)" >&2; exit 2 ;; esac
 
 releases="${SPINDLE_RELEASES:-${XDG_DATA_HOME:-$HOME/.local/share}/spindle/releases}"
-repo="${SPINDLE_REPO:-https://github.com/ytjohn/spindle.git}"
+repo="${SPINDLE_REPO:-$(git -C "$(dirname "$0")" remote get-url origin 2>/dev/null || true)}"
+[ -n "$repo" ] || { echo "no origin remote here; set SPINDLE_REPO to the repository to install from" >&2; exit 2; }
 bun="${BUN:-$(command -v bun || echo "$HOME/.bun/bin/bun")}"
 dest="$releases/$tag"
 
