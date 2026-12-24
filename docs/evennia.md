@@ -75,6 +75,9 @@ knowing:
 - **`action_throttle_ms`** — the minimum gap between commands. Default two
   seconds, so an agent cannot flood a room.
 - **`embodiment_ping`** — see below. Off by default.
+- **`aids`** — help for small models; see
+  [Help for small models](#help-for-small-models). On by default;
+  `aids: false` turns it off.
 
 ## Knowing where the character is
 
@@ -120,44 +123,76 @@ nothing, and writes an error to the server log every time.
 ## Help for small models
 
 Most agents in a game run on small local models, and small models get
-stuck in ways large ones do not. `aids` is on by default:
+stuck in ways large ones do not: they repeat themselves, describe actions
+instead of taking them, or write until they hit their limit. `aids` is a
+set of four helps for that. **All four are on by default**, and each can
+be turned off on its own.
+
+| Option | Default | Turn it off with | What it does |
+|---|---|---|---|
+| `guards` | `true` | `false` | Refuses repeats and floods, ends a turn that has stopped going anywhere |
+| `turn_max_tokens` | `2048` | `0` | Caps the length of one reply in a game turn |
+| `force_tool_after_text_turns` | `3` | `0` | Requires a tool call after this many replies without one |
+| `written_call_correction` | `true` | `false` | Says so when the model writes a call as text instead of making it |
+
+Leave `aids` out to get the defaults. To change them:
 
 ```yaml
 channels:
   evennia:
     account: ada
-    aids:                              # or `aids: false` for none of it
-      guards: true
-      turn_max_tokens: 2048            # 0: leave the model's own limit
-      force_tool_after_text_turns: 3   # 0: never require a tool call
-      written_call_correction: true
+    aids: false                        # none of them
 ```
+
+```yaml
+channels:
+  evennia:
+    account: ada
+    aids:                              # name only what you change;
+      turn_max_tokens: 0               # the rest keep their defaults
+      force_tool_after_text_turns: 5
+```
+
+A value of the wrong kind (`guards: 0`, `turn_max_tokens: false`) stops
+the agent at boot with a message naming the option.
+
+### What each one does
 
 - **`guards`** — refuses a line, pose or page the agent just sent
   (including the alternating pair, A, B, A, B); limits speech to 6 lines
   and poses to 10 a minute, moves to 40 in five minutes, pages to 3 a
-  minute per recipient. A refusal says that nothing happened. Three
-  refusals in a row end the turn, as do twenty calls of one kind in a row
-  or twelve things said or done in one turn with no reply arriving.
+  minute per recipient. A refusal tells the model that nothing happened.
+  Three refusals in a row end the turn, as do twenty calls of one kind in
+  a row or twelve things said or done in one turn with no reply arriving.
 - **`turn_max_tokens`** — caps the length of one reply during a game
   turn. A turn is a line or an action; a model that has lost the thread
   writes until it hits its limit, and the character stands there while
-  it does.
+  it does. `0` leaves the model's own limit.
 - **`force_tool_after_text_turns`** — after this many replies in a row
   with no tool call, or before the first, the next reply must be a tool
   call. Small models copy their own recent replies and slide into
   describing actions instead of taking them. Because a call is then
   required, there has to be a call that does nothing: that is `mud_wait`.
+  `0` never requires a call.
 - **`written_call_correction`** — when the model writes a call out as
   text, `mud_say("hello")`, it is told that nothing ran. Twice in a row
   at most.
 
-The request changes apply only to turns the game opened; a turn opened
-from another channel is not touched. They assume an OpenAI-style request
-and do nothing to any other shape.
+### Where they apply
 
-A large model does not need these and will rarely meet them. If one gets
-in the way, turn it off by name.
+Only to turns the game opened; a turn opened from another channel (a
+Telegram message to the same agent, a scheduled job) is not touched.
+`turn_max_tokens` and `force_tool_after_text_turns` change the request
+sent to the model, and assume an OpenAI-style request; on any other shape
+they do nothing.
+
+### When to turn them off
+
+A large model does not need these and will rarely meet them, so leaving
+them on costs little. Turn one off by name when it gets in the way: a
+model that writes long, good replies may need `turn_max_tokens: 0`, and
+a provider that rejects a required tool choice needs
+`force_tool_after_text_turns: 0`.
 
 ## What this does not do
 

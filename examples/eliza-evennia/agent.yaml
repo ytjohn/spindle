@@ -22,3 +22,7 @@ channels:
     #   EVENNIA_PASSWORD='...' bun run start -- examples/eliza-evennia
     # password_env: EVENNIA_PASSWORD
     # env_file: ./evennia.env
+    # Help for small models is on by default; docs/evennia.md, "Help for
+    # small models", says what each part does. `aids: false` turns it all off.
+    # aids:
+    #   turn_max_tokens: 0
