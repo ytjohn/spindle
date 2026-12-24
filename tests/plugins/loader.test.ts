@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadPlugins, publishApi, resolvePluginModule } from "../../src/plugins/loader";
 import * as api from "../../src/api";
+import { PLUGIN_API_VERSION } from "../../src/version";
 
 let root = "";
 beforeAll(() => {
@@ -76,7 +77,7 @@ describe("plugin loader", () => {
     expect(ok.requiresApi).toBe("1.0");
     expect(warn).not.toHaveBeenCalled();
     await expect(loadPlugins(agentDir, [{ module: "./wants-1-99.ts" }], api)).rejects.toThrow(
-      /requires plugin API 1\.99; this spindle offers 1\.0/,
+      new RegExp(`requires plugin API 1\\.99; this spindle offers ${PLUGIN_API_VERSION.replace(".", "\\.")}`),
     );
     await expect(loadPlugins(agentDir, [{ module: "./wants-2-0.ts" }], api)).rejects.toThrow(/requires plugin API 2\.0/);
     await loadPlugins(agentDir, [{ module: "./object-plugin.ts" }], api);

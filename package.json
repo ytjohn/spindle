@@ -1,6 +1,6 @@
 {
   "name": "spindle",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A runtime that runs a pi coding agent as a long-lived service: channels, memory, scheduling, plugins.",
   "main": "src/index.ts",
   "exports": {

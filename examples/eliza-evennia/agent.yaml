@@ -1,0 +1,24 @@
+agent:
+  id: eliza-evennia
+  name: Eliza
+
+spindle:
+  repl: false          # the game is the conversation
+
+pi:
+  # provider/model are pi's own: any model pi can already use (`pi --list-models`),
+  # or one you define in ~/.pi/agent/models.json. Leave both out to use pi's default.
+  # provider: my-provider
+  # model: my-model
+  thinking_level: off
+  tools: []            # the game tools are added by the channel; no file or shell access
+
+channels:
+  # docs/evennia.md explains every option.
+  evennia:
+    account: eliza                 # an account that already exists in the game
+    url: ws://127.0.0.1:4002       # the game's webclient WebSocket
+    # The password comes from the environment, never from this file:
+    #   EVENNIA_PASSWORD='...' bun run start -- examples/eliza-evennia
+    # password_env: EVENNIA_PASSWORD
+    # env_file: ./evennia.env

@@ -110,6 +110,11 @@ export {
 } from "./channels/telegram/binding";
 export { formatVoiceNoteLogLine } from "./channels/telegram/files";
 
+// Evennia, when the agent has it: for an extension layered on spindle-evennia
+export { getBoundEvenniaChannel } from "./channels/evennia/binding";
+export type { EvenniaChannel, EvenniaStatus, UnsolicitedMeta } from "./channels/evennia/channel";
+export type { EvenniaConfig } from "./channels/evennia/config";
+
 // Tool calls a model wrote out as text
 export {
   containsFakeToolCall,

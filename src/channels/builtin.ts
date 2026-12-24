@@ -44,6 +44,17 @@ const telegram: ChannelPlugin = {
   },
 };
 
+const evennia: ChannelPlugin = {
+  key: "evennia",
+  label: "Evennia",
+  order: 200,
+  async create(_cfg, host) {
+    const { EvenniaChannel } = await import("./evennia/channel");
+    return new EvenniaChannel({ agentDir: host.agentDir, config: host.config });
+  },
+  extensionPaths: () => [builtInExtension("spindle-evennia")],
+};
+
 const stub: ChannelPlugin = {
   key: "stub",
   label: "Stub",
@@ -55,4 +66,4 @@ const stub: ChannelPlugin = {
   },
 };
 
-export const BUILTIN_CHANNEL_PLUGINS: readonly ChannelPlugin[] = [telegram, stub];
+export const BUILTIN_CHANNEL_PLUGINS: readonly ChannelPlugin[] = [telegram, evennia, stub];

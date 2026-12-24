@@ -16,7 +16,7 @@ running.
 
 | | |
 |---|---|
-| **Channels** | Telegram out of the box (text, photos, voice notes, slash commands). A channel is a plugin; you can add your own. |
+| **Channels** | Telegram (text, photos, voice notes, slash commands) and [Evennia](docs/evennia.md) (an agent as a character in a MUD). A channel is a plugin; you can add your own. |
 | **Memory** | A SQLite store with full-text recall, optional embeddings, decay-aware scoring and association between memories — exposed to the agent as tools. |
 | **Daydream** | A background loop that reads recent conversation and files what is worth keeping into memory, without the agent having to decide to. |
 | **Scheduler** | Cron entries that run a slash command in a throwaway session. |
@@ -53,6 +53,7 @@ agent per feature:
 | `eliza-memory` | Memory tools, scoring, association, daydream. |
 | `eliza-inbox`, `eliza-alice` | Two agents that write to each other's inbox. |
 | `eliza-web` | The web API, the UI, and an extension that adds its own routes. |
+| `eliza-evennia` | An agent as a character in an Evennia game. |
 
 ## An agent is a directory
 

@@ -2,6 +2,23 @@
 
 Releases are git tags `vMAJOR.MINOR.PATCH`; see [docs/releases.md](docs/releases.md).
 
+## v1.2.0
+
+- Evennia channel (`channels.evennia`): an agent as a character in an
+  Evennia game, over the webclient WebSocket. Stock login sequence, room
+  from look output, configurable background text types, an optional
+  embodiment ping (off by default). See [docs/evennia.md](docs/evennia.md)
+  and `examples/eliza-evennia`.
+- `spindle-evennia` extension, loaded with the channel: `mud_look`,
+  `mud_move`, `mud_say`, `mud_emote`, `mud_cmd`, `mud_wait`, unsolicited
+  delivery with coalescing, and help for small models (`aids`: repeat and
+  flood guards, a per-turn token cap, forcing a tool call after text-only
+  turns, correcting tool calls written as text) on by default, each
+  switchable off.
+- Plugin API 1.1: `getBoundEvenniaChannel` and the `EvenniaChannel`,
+  `EvenniaStatus`, `UnsolicitedMeta` and `EvenniaConfig` types are exported
+  from `src/api.ts`.
+
 ## v1.1.0
 
 - `spindle_inbox` `send` takes `in_reply_to`: the reply is threaded to its

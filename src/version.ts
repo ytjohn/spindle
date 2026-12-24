@@ -21,7 +21,7 @@ export const SPINDLE_VERSION: string = (
   JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf-8")) as { version: string }
 ).version;
 
-export const PLUGIN_API_VERSION = "1.0";
+export const PLUGIN_API_VERSION = "1.1";
 
 function parse(v: string): [number, number] | null {
   const m = /^(\d+)\.(\d+)$/.exec(v.trim());
