@@ -51,6 +51,8 @@ export {
   registerSessionTracker,
   trackerFor,
 } from "./provenance/binding";
+export { registerCommandReply } from "./provenance/command-reply";
+export type { CommandReplySink, CommandReplyType } from "./provenance/command-reply";
 export { extensionOrigin, sendUserMessageFrom, type SendFromOptions } from "./provenance/extension";
 export type {
   Delivery as PromptDelivery,

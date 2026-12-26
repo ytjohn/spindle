@@ -1,3 +1,4 @@
+import { replyToCommand } from "../../provenance/command-reply";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { isAbsolute, join, resolve } from "path";
 import type { AgentSession, AgentSessionEvent } from "@earendil-works/pi-coding-agent";
@@ -1186,7 +1187,9 @@ export class TelegramChannel implements Channel {
     try {
       await withBind.bindExtensions({
         uiContext: createTelegramUIContext({
-          notify: (message, _type) => {
+          notify: (message, type) => {
+            // A command typed on another channel answers there.
+            if (replyToCommand(message, type)) return;
             // Fire-and-forget: the extension handler expects notify() to
             // be synchronous. We dispatch the actual send asynchronously.
             void this.sendResponse(message);

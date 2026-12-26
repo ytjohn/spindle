@@ -91,6 +91,20 @@ The minor goes up when something is added to `src/api.ts` or to the plugin
 contract, the major when something there changes or goes away. Release
 versions (`spindle --version`) move independently.
 
+### Replying to slash commands
+
+An extension command answers with `ctx.ui.notify()`. A channel that accepts
+slash commands registers where those replies go, or they land wherever the
+session's UI context sends them (Telegram, or nowhere):
+
+```ts
+const off = api.registerCommandReply("my-channel", (message, type, origin) => { … });
+```
+
+The channel name is the one it puts in the Origin it dispatches with. Only
+replies made while the command's handler is running come to it (plugin API
+1.2).
+
 ### Reaching the API from a pi extension
 
 A pi extension is loaded by pi and handed only pi's own object. It can

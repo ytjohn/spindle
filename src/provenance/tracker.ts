@@ -30,6 +30,7 @@
  * `dispatch()`, it is simply unattributed, and that is visible.
  */
 
+import { runAsCommand } from "./command-reply";
 import type { AgentSession, SessionEntry, SessionManager } from "@earendil-works/pi-coding-agent";
 import type { AgentSessionEvent } from "@earendil-works/pi-coding-agent";
 import {
@@ -140,8 +141,10 @@ export class ProvenanceTracker {
       at: Date.now(),
     };
     this.pending.push(entry);
-    try {
-      await this.session.prompt(text, {
+    // pi treats a leading "/" as an extension command and runs its handler
+    // inside prompt(); see command-reply.ts.
+    const send = (): Promise<unknown> =>
+      this.session.prompt(text, {
         ...(options.streamingBehavior ? { streamingBehavior: options.streamingBehavior } : {}),
         ...(options.expandPromptTemplates !== undefined
           ? { expandPromptTemplates: options.expandPromptTemplates }
@@ -149,6 +152,8 @@ export class ProvenanceTracker {
         ...(options.images ? { images: options.images } : {}),
         ...(options.source ? { source: options.source } : {}),
       });
+    try {
+      await (text.startsWith("/") ? runAsCommand(origin, send) : send());
     } catch (err) {
       this.remove(entry);
       throw err;

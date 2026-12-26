@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+import { replyThroughDefaultUi } from "./provenance/command-reply";
 import { SPINDLE_VERSION } from "./version";
 import { resolve } from "path";
 import { existsSync } from "fs";
@@ -471,6 +472,10 @@ async function main() {
       c.plugin.onStartFailure?.(err, c.channel);
     }
   }
+
+  // Telegram binds a UI context as it starts. Without it, command replies
+  // still have to reach the channel they came from.
+  replyThroughDefaultUi(session);
 
   // Per-agent state file. Constructed here, after channels
   // exist, so it can report their liveness. Deliberately has no dependency

@@ -2,6 +2,14 @@
 
 Releases are git tags `vMAJOR.MINOR.PATCH`; see [docs/releases.md](docs/releases.md).
 
+## Unreleased
+
+- A slash command's reply (`ctx.ui.notify`) goes to the channel the command
+  came from, when that channel registers for it, instead of always to
+  Telegram.
+- Plugin API 1.2: `registerCommandReply`, `CommandReplySink`,
+  `CommandReplyType`.
+
 ## v1.2.0
 
 - Evennia channel (`channels.evennia`): an agent as a character in an
