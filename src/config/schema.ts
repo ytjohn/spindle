@@ -309,6 +309,22 @@ export const AgentConfigSchema = Type.Object({
     })
   ),
   /**
+   * Leave repeated thoughts out of what is sent to the model: the first copy
+   * stays, later ones go, and a `drop` match never goes. The session file is
+   * not changed. For models that loop on a stock reasoning line.
+   */
+  thinking_cleanup: Type.Optional(
+    Type.Object({
+      enabled: Type.Optional(Type.Boolean()),
+      drop: Type.Optional(
+        Type.Array(Type.String(), { description: "Regular expressions (case-insensitive)." })
+      ),
+      max_chars: Type.Optional(
+        Type.Integer({ minimum: 1, description: "Longer thoughts are left alone. Default 200." })
+      ),
+    })
+  ),
+  /**
    * Phase 4.3 spindle extensions. Loaded at boot by spindle (not by pi's
    * resource loader). Each entry names a module relative to the agent
    * directory that exports register(runtime: SpindleRuntime). Not

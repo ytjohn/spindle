@@ -2,6 +2,13 @@
 
 Releases are git tags `vMAJOR.MINOR.PATCH`; see [docs/releases.md](docs/releases.md).
 
+## Unreleased
+
+- `thinking_cleanup` (off by default): repeated short thoughts are left out
+  of the history sent to the model, keeping the first copy; `drop` patterns
+  are never sent. The session file is unchanged.
+- `scripts/repeated-thoughts.ts` lists the thought lines a session repeats.
+
 ## v1.3.0
 
 - A slash command's reply (`ctx.ui.notify`) goes to the channel the command

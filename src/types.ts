@@ -108,6 +108,11 @@ export interface AgentConfig {
    * directory that exports register(runtime: SpindleRuntime).
    */
   extensions?: Array<{ module: string }>;
+  thinking_cleanup?: {
+    enabled?: boolean;
+    drop?: string[];
+    max_chars?: number;
+  };
   /**
    * Plugins: modules from outside spindle that add channels. Loaded
    * before the pi session is built. See src/plugins/loader.ts.

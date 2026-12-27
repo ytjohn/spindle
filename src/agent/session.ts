@@ -1,3 +1,5 @@
+import { bindThinkingCleanup } from "../thinking/binding";
+import { resolveThinkingCleanup } from "../thinking/config";
 import { resolve, join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "fs";
@@ -225,6 +227,14 @@ function resolveExtensionPaths(
   if (speechSettings) {
     const builtIn = resolve(sessionDir, "..", "extensions", "spindle-speak");
     paths.push(builtIn);
+  }
+
+  // Built-in spindle-thinking extension, auto-injected when thinking_cleanup
+  // is enabled. After the channel extensions, so it filters what they leave.
+  const cleanup = resolveThinkingCleanup(config);
+  bindThinkingCleanup(cleanup);
+  if (cleanup) {
+    paths.push(resolve(sessionDir, "..", "extensions", "spindle-thinking"));
   }
 
   // User-configured extension paths (relative to the agent directory).
