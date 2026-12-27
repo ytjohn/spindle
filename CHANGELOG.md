@@ -2,7 +2,7 @@
 
 Releases are git tags `vMAJOR.MINOR.PATCH`; see [docs/releases.md](docs/releases.md).
 
-## Unreleased
+## v1.4.0
 
 - `thinking_cleanup` (off by default): repeated short thoughts are left out
   of the history sent to the model, keeping the first copy; `drop` patterns
